@@ -122,7 +122,7 @@ void *kmalloc(size_t len)
     /* Allocate an object in the slab. */
     int object_index = alloc_object(slab);
 
-    void *addr = (void*)(get_frame_addr(slab) + KERNEL_DIRECT_MAP_BASE());
+    void *addr = (void*)(frame_to_addr(slab) + KERNEL_DIRECT_MAP_BASE());
     return (void*)((char*)addr + (object_index * slab->slab.len));
 }
 
@@ -131,7 +131,7 @@ void kfree(void *addr)
     if (!addr)
         return;
 
-    struct frame *slab = get_frame_by_addr((virt_addr_t)addr - KERNEL_DIRECT_MAP_BASE());
+    struct frame *slab = addr_to_frame((vaddr_t)addr - KERNEL_DIRECT_MAP_BASE());
 
     if (!slab || !(slab->flags & FRAME_SLAB))
         panic("kfree fatal: invalid address: address=%p", addr);
@@ -147,12 +147,12 @@ void kfree(void *addr)
         struct frame *cur = slabs[slabs_index];
         struct frame *prev = NULL;
 
-        while (slab && cur != slab) {
+        while (cur && cur != slab) {
             prev = cur;
             cur = cur->slab.next;
         }
 
-        if (!slab)
+        if (!cur)
             panic("kfree fatal: slab allocator corruption: address=%p", addr);
 
         if (!prev)

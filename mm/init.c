@@ -42,7 +42,7 @@ int mm_init(struct multiboot2_mmap *mmap)
      * Initialize the frames.
      */
 
-    phys_addr_t limit = 0;
+    paddr_t limit = 0;
 
     for (size_t i = 0; i < count; i++)
         if (entries[i].type == 1 && entries[i].addr + entries[i].len >= limit)
@@ -60,7 +60,7 @@ int mm_init(struct multiboot2_mmap *mmap)
         if (entries[i].addr < 0x100000 || entries[i].type != 1)
             continue;
 
-        phys_addr_t begin, end;
+        paddr_t begin, end;
 
         if (is_region_contains(&entries[i], bootmm_get_base(), bootmm_get_tail())) {
             begin = ALIGN_UP(bootmm_get_tail(), PAGE_SIZE);

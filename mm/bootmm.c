@@ -2,26 +2,26 @@
 #include <fxos/bootmm.h>
 #include <fxos/kernel.h>
 
-static phys_addr_t begin;
-static phys_addr_t tail;
-static phys_addr_t limit;
+static paddr_t begin;
+static paddr_t tail;
+static paddr_t limit;
 
-phys_addr_t bootmm_get_base(void)
+paddr_t bootmm_get_base(void)
 {
     return begin;
 }
 
-phys_addr_t bootmm_get_tail(void)
+paddr_t bootmm_get_tail(void)
 {
     return tail;
 }
 
-phys_addr_t bootmm_get_limit(void)
+paddr_t bootmm_get_limit(void)
 {
     return limit;
 }
 
-int bootmm_init(phys_addr_t base, size_t _limit)
+int bootmm_init(paddr_t base, size_t _limit)
 {
     begin = base;
     tail = base;
@@ -31,7 +31,7 @@ int bootmm_init(phys_addr_t base, size_t _limit)
 
 void *bootmm_alloc(size_t len, size_t align)
 {
-    phys_addr_t addr = ALIGN_UP(tail, align);
+    paddr_t addr = ALIGN_UP(tail, align);
 
     if (addr + len >= limit)
         panic("Boot memory allocation failed!");
